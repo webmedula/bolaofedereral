@@ -38,8 +38,8 @@ npm run dev             # http://127.0.0.1:8787
 
 1. Crie a conta de publisher em adsterra.com e adicione o site `bolaofederal.com.br`.
 2. Crie 3 unidades do tipo **Banner**: 728×90, 320×50 e 300×250. **Não** crie Popunder, Social Bar nem Direct Link.
-3. Em cada uma, clique em **Get code** e copie a `key` (o código grande depois de `'key' :`).
-4. Cole as 3 chaves em `src/config.js` (`adsterra.banners`) e faça o deploy. Sem chave, o espaço simplesmente não aparece.
+3. Em cada uma, clique em **Get code** (formato IFRAME SYNC) e copie a `key` (o código depois de `'key' :`). **Não** é o token da API.
+4. Cole as 3 chaves em `src/config.js` (`adsterra.banners`) e faça o deploy. Se o endereço do script (`src="..."`) mudar, atualize `adsterra.script`. Sem chave, o espaço simplesmente não aparece. (Configurado na v1.2.0.)
 5. Se a Adsterra pedir linhas para o `ads.txt`, cole em `adsterra.adsTxt`.
 
 Anúncio não aparece em: extrações antigas, Sobre, Contato, Privacidade, Termos, Jogo responsável e 404.

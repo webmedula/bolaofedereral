@@ -1,5 +1,10 @@
 # Changelog — Bolão Federal (bolaofederal.com.br)
 
+## v1.2.0 — 29/11/2026
+- **Banners da Adsterra ligados** (código "IFRAME SYNC" da conta): 728×90 no topo no computador, 320×50 no topo no celular e 300×250 no meio do conteúdo (resultado, artigos do guia e bolões).
+- O endereço do script da Adsterra agora é configurável como modelo (`adsterra.script`, hoje `https://bicea.org/22/{key}`), no lugar do antigo `invoke.js`. O script leva `data-cfasync="false"`, como no código da Adsterra.
+- Sem anúncio em: Sobre, Contato, Privacidade, Termos, Jogo responsável, 404 e extrações antigas.
+
 ## v1.1.0 — 29/11/2026
 - **Endereço principal agora é bolaofederal.com.br** (grafia correta). Links, canonical, sitemap, robots, imagem de compartilhamento e e-mail (`contato@bolaofederal.com.br`) usam esse endereço.
 - **bolaofedereral.com.br**, `www.bolaofedereral.com.br` e `www.bolaofederal.com.br` redirecionam (301) para `bolaofederal.com.br`, mantendo o caminho e os parâmetros. Tudo no mesmo Worker `bolaofedereral`. Endereços de teste (`*.workers.dev`, localhost) continuam sem redirecionar.
