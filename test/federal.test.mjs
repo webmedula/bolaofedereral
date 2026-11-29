@@ -68,11 +68,13 @@ test('análise: finais, leitura e comparação com o histórico', () => {
 
 test('anúncios: sem chave não aparece nada; com chave vira iframe isolado', () => {
   assert.equal(anuncio({ adsterra: { banners: {} } }, 'topo'), '');
-  const site = { adsterra: { dominio: 'www.highperformanceformat.com', banners: { '728x90': 'a'.repeat(32), '300x250': 'b'.repeat(32) }, adsTxt: ['linha1'] } };
+  const site = { adsterra: { script: 'https://bicea.org/22/{key}', banners: { '728x90': 'a'.repeat(32), '300x250': 'b'.repeat(32) }, adsTxt: ['linha1'] } };
   const topo = anuncio(site, 'topo');
   assert.match(topo, /<iframe class="ad-728x90"/);
   assert.doesNotMatch(topo, /ad-320x50/);
-  assert.match(anuncio(site, 'meio'), /bbbb/);
+  assert.match(anuncio(site, 'meio'), /src=&quot;https:\/\/bicea\.org\/22\/b{32}&quot;/);
+  assert.match(anuncio(site, 'meio'), /data-cfasync=&quot;false&quot;/);
+  assert.match(anuncio({ adsterra: { script: 'javascript:alert(1)/{key}', banners: { '300x250': 'b'.repeat(32) } } }, 'meio'), /bicea\.org\/22\//);
   assert.equal(anuncio({ adsterra: { banners: { '300x250': 'x"><script>' } } }, 'meio'), '');
   assert.equal(adsTxt(site), 'linha1\n');
 });

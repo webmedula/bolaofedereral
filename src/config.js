@@ -8,7 +8,7 @@ export const SITE = {
   // Domínios que redirecionam (301) para o principal, com o mesmo caminho. O www de todos também redireciona.
   // Cada um precisa estar ligado ao Worker em Settings > Domains & Routes > Custom domain.
   dominiosRedirecionados: ['bolaofedereral.com.br'],
-  versao: '1.1.0',
+  versao: '1.2.0',
   slogan: 'Resultado da Loteria Federal, conferidor de bilhete e tudo sobre bolões, em linguagem simples.',
   // E-mail de contato. Precisa receber mensagens de verdade: no Cloudflare, Email > Email Routing,
   // encaminhe contato@bolaofederal.com.br para a sua caixa pessoal.
@@ -18,16 +18,17 @@ export const SITE = {
   // No painel da Adsterra: Websites > Add website > depois "Add ad unit" do tipo Banner, um para cada tamanho abaixo.
   // Em "Get code", a Adsterra mostra algo assim:
   //   atOptions = { 'key' : 'abc123...', 'format' : 'iframe', 'height' : 90, 'width' : 728, 'params' : {} };
-  //   <script src="//www.highperformanceformat.com/abc123.../invoke.js"></script>
-  // Cole aqui só a `key` de cada tamanho. Se o endereço do script for outro domínio, troque `dominio`.
+  //   <script data-cfasync="false" src="https://bicea.org/22/abc123..."></script>
+  // Cole aqui só a `key` de cada tamanho. Se a Adsterra mudar o endereço do script, troque `script`
+  // ({key} é trocado pela chave de cada banner).
   // Vazio = o espaço não aparece (nada de caixa vazia na página).
   // Regra: só banners. Nada de Popunder, Social Bar ou Direct Link (atrapalham o visitante e o Google).
   adsterra: {
-    dominio: 'www.highperformanceformat.com',
+    script: 'https://bicea.org/22/{key}', // v1.2.0: endereço do código "IFRAME SYNC" da conta (29/11/2026)
     banners: {
-      '728x90': '', // topo das páginas, no computador
-      '320x50': '', // topo das páginas, no celular
-      '300x250': '', // no meio do conteúdo (resultado e artigos)
+      '728x90': '6967207ca1946cc9d672925b2fedbd32', // topo das páginas, no computador (728x90_1)
+      '320x50': '0e81ba5c52325e9ccd6ff13c6f213fbd', // topo das páginas, no celular (320x50_1)
+      '300x250': 'eab9d020d485f8b3850f0b8347023b4f', // no meio do conteúdo: resultado, artigos e bolões (300x250_1)
     },
     // Linhas que a Adsterra pedir para o arquivo /ads.txt (se pedir). Uma por item.
     adsTxt: [],
