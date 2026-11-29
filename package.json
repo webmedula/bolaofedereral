@@ -1,0 +1,18 @@
+{
+  "name": "bolaofedereral",
+  "version": "1.0.0",
+  "description": "Bolão Federal — resultado da Loteria Federal, conferidor de bilhete e guia de bolões (bolaofedereral.com.br)",
+  "private": true,
+  "type": "module",
+  "license": "UNLICENSED",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "npm run build && wrangler dev",
+    "mock": "node test/mock-caixa.mjs",
+    "test": "node --test test/*.test.mjs",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.162.0"
+  }
+}

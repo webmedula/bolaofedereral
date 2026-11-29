@@ -1,0 +1,18 @@
+{
+  // Bolão Federal v1.0.0 — Cloudflare Workers (deploy automático a partir do GitHub)
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "bolaofedereral",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-11-01",
+  "build": { "command": "npm run build" },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/", "/api/*", "/resultado", "/resultado/*"]
+  },
+  "observability": { "enabled": true },
+  "previews": {}
+  // Para testar com dados falsos: CAIXA_API_BASE=http://127.0.0.1:8788/api em .dev.vars (veja README)
+}
