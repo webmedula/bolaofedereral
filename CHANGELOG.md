@@ -1,4 +1,9 @@
-# Changelog — Bolão Federal (bolaofedereral.com.br)
+# Changelog — Bolão Federal (bolaofederal.com.br)
+
+## v1.1.0 — 29/11/2026
+- **Endereço principal agora é bolaofederal.com.br** (grafia correta). Links, canonical, sitemap, robots, imagem de compartilhamento e e-mail (`contato@bolaofederal.com.br`) usam esse endereço.
+- **bolaofedereral.com.br**, `www.bolaofedereral.com.br` e `www.bolaofederal.com.br` redirecionam (301) para `bolaofederal.com.br`, mantendo o caminho e os parâmetros. Tudo no mesmo Worker `bolaofedereral`. Endereços de teste (`*.workers.dev`, localhost) continuam sem redirecionar.
+- Domínios configuráveis em `src/config.js` (`url` e `dominiosRedirecionados`). README com o passo a passo dos dois domínios. Novo teste do redirecionamento (10 testes).
 
 ## v1.0.0 — 29/11/2026
 Primeira versão do site, com a base técnica do Pimba (pimba.com.br) e foco só na Loteria Federal e em bolões.

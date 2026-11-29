@@ -1,7 +1,7 @@
 {
   "name": "bolaofedereral",
-  "version": "1.0.0",
-  "description": "Bolão Federal — resultado da Loteria Federal, conferidor de bilhete e guia de bolões (bolaofedereral.com.br)",
+  "version": "1.1.0",
+  "description": "Bolão Federal — resultado da Loteria Federal, conferidor de bilhete e guia de bolões (bolaofederal.com.br)",
   "private": true,
   "type": "module",
   "license": "UNLICENSED",
