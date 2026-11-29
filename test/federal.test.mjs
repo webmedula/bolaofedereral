@@ -80,3 +80,13 @@ test('anúncios: sem chave não aparece nada; com chave vira iframe isolado', ()
 test('build versiona imports', () => {
   assert.equal(versionarImportsTexto("import { a } from './federal.js';", '1.0.0'), "import { a } from './federal.js?v=1.0.0';");
 });
+
+test('v1.1.0: bolaofedereral e www redirecionam para bolaofederal.com.br', async () => {
+  const { redirecionarPara } = await import('../worker/index.js');
+  assert.equal(redirecionarPara('https://bolaofedereral.com.br/resultado/6120/?x=1'), 'https://bolaofederal.com.br/resultado/6120/?x=1');
+  assert.equal(redirecionarPara('https://www.bolaofedereral.com.br/'), 'https://bolaofederal.com.br/');
+  assert.equal(redirecionarPara('https://www.bolaofederal.com.br/guia/'), 'https://bolaofederal.com.br/guia/');
+  assert.equal(redirecionarPara('https://bolaofederal.com.br/conferir/'), null);
+  assert.equal(redirecionarPara('https://bolaofedereral.webmedula.workers.dev/'), null);
+  assert.equal(redirecionarPara('http://127.0.0.1:8787/'), null);
+});

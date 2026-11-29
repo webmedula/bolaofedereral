@@ -1,8 +1,8 @@
-# Bolão Federal — bolaofedereral.com.br
+# Bolão Federal — bolaofederal.com.br
 
 Resultado da Loteria Federal, conferidor de bilhete, calendário e guia de bolões. Site estático + Cloudflare Worker, mesma arquitetura do [Pimba](https://github.com/webmedula/pimba).
 
-> O domínio é escrito assim mesmo: **bolaofede*re*ral**.com.br.
+> **Domínios (v1.1.0):** o endereço principal é **bolaofederal.com.br**. O **bolaofedereral.com.br** (com "re" a mais) e os `www` dos dois redirecionam (301) para ele, mantendo o caminho. Tudo roda num Worker só, `bolaofedereral` (o nome do repositório e do Worker ficou com a grafia antiga, e tudo bem). Os domínios ficam em `src/config.js` (`url` e `dominiosRedirecionados`).
 
 ## Estrutura
 
@@ -28,15 +28,15 @@ npm run dev             # http://127.0.0.1:8787
 
 ## Colocar no ar (uma vez)
 
-1. **Cloudflare > Workers & Pages > Create > Import a repository** e escolha `webmedula/bolaofedereral`. Build command: `npm run build`. Deploy command: `npx wrangler deploy`. O nome do Worker é `bolaofedereral`.
-2. **Domínio**: o domínio precisa estar no Cloudflare. Em **Add a domain**, digite `bolaofedereral.com.br`, escolha o plano Free e copie os 2 nameservers que o Cloudflare mostrar. Na **Hostinger** (Domínios > bolaofedereral.com.br > DNS / Nameservers > Alterar nameservers), cole os 2 nameservers. Leva de minutos a algumas horas.
-3. No Worker, **Settings > Domains & Routes > Add > Custom domain**: `bolaofedereral.com.br` e `www.bolaofedereral.com.br` (o `www` é redirecionado sozinho).
-4. **E-mail**: Cloudflare > o domínio > **Email > Email Routing**: crie `contato@bolaofedereral.com.br` encaminhando para a sua caixa.
-5. **Google Search Console**: adicione a propriedade de domínio e envie `https://bolaofedereral.com.br/sitemap.xml`.
+1. **Cloudflare > Workers & Pages > Create > Import a repository** e escolha `webmedula/bolaofedereral`. Build command: `npm run build`. Deploy command: `npx wrangler deploy`. O nome do Worker é `bolaofedereral`. **Um Worker só para os dois domínios.**
+2. **Domínios no Cloudflare**: em **Add a domain**, adicione `bolaofederal.com.br` e depois `bolaofedereral.com.br` (plano Free nos dois). Para cada um, o Cloudflare mostra 2 nameservers. Na **Hostinger** (Domínios > o domínio > DNS / Nameservers > Alterar nameservers), cole os 2 nameservers daquele domínio. Leva de minutos a algumas horas.
+3. No Worker, **Settings > Domains & Routes > Add > Custom domain**, adicione os 4 endereços: `bolaofederal.com.br`, `www.bolaofederal.com.br`, `bolaofedereral.com.br` e `www.bolaofedereral.com.br`. O Worker manda os três últimos para `bolaofederal.com.br`.
+4. **E-mail**: Cloudflare > `bolaofederal.com.br` > **Email > Email Routing**: crie `contato@bolaofederal.com.br` encaminhando para a sua caixa.
+5. **Google Search Console**: adicione a propriedade de domínio `bolaofederal.com.br` e envie `https://bolaofederal.com.br/sitemap.xml`. Se quiser, adicione também `bolaofedereral.com.br`, só para acompanhar o redirecionamento (não envie sitemap nele).
 
 ## Anúncios (Adsterra, só banners)
 
-1. Crie a conta de publisher em adsterra.com e adicione o site `bolaofedereral.com.br`.
+1. Crie a conta de publisher em adsterra.com e adicione o site `bolaofederal.com.br`.
 2. Crie 3 unidades do tipo **Banner**: 728×90, 320×50 e 300×250. **Não** crie Popunder, Social Bar nem Direct Link.
 3. Em cada uma, clique em **Get code** e copie a `key` (o código grande depois de `'key' :`).
 4. Cole as 3 chaves em `src/config.js` (`adsterra.banners`) e faça o deploy. Sem chave, o espaço simplesmente não aparece.

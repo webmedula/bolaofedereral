@@ -1,5 +1,5 @@
 {
-  // Bolão Federal v1.0.0 — Cloudflare Workers (deploy automático a partir do GitHub)
+  // Bolão Federal v1.1.0 — Cloudflare Workers (bolaofederal.com.br + bolaofedereral.com.br redirecionando) (deploy automático a partir do GitHub)
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "bolaofedereral",
   "main": "worker/index.js",

@@ -1,4 +1,5 @@
-// Bolão Federal v1.0.0 — Cloudflare Worker
+// Bolão Federal v1.1.0 — Cloudflare Worker
+// - v1.1.0: bolaofederal.com.br é o endereço principal; bolaofedereral.com.br e os www redirecionam (301) para ele
 // - Serve os arquivos estáticos de dist/ (binding ASSETS)
 // - /api/resultado[/:concurso] → resultado da Loteria Federal (API da CAIXA), normalizado e com cache
 // - / → home com o último resultado já no HTML
@@ -7,6 +8,7 @@
 // Base copiada do Pimba (pimba.com.br): servicebus3 da CAIXA com servicebus2 de reserva, timeout de 8 s,
 // última cópia boa guardada por 30 dias e histórico das últimas extrações para a análise.
 
+import { SITE } from '../src/config.js';
 import { normalizar, compactar, renderResultado, renderAnalise, renderCard, seo } from '../assets/js/federal.js';
 
 const CAIXA_BASES = [
@@ -24,7 +26,7 @@ const esperar = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
 async function baixarCaixa(concurso, env, base) {
   const resp = await fetch(`${base}/federal${concurso ? `/${concurso}` : ''}`, {
-    headers: { Accept: 'application/json', 'User-Agent': 'Mozilla/5.0 (compatible; BolaoFederalBot/1.0; +https://bolaofedereral.com.br)' },
+    headers: { Accept: 'application/json', 'User-Agent': 'Mozilla/5.0 (compatible; BolaoFederalBot/1.0; +https://bolaofederal.com.br)' },
     cf: { cacheTtl: 60 },
     signal: AbortSignal.timeout(TEMPO_MAX_CAIXA),
   });
@@ -184,13 +186,23 @@ async function paginaResultado(req, url, env, ctx) {
   return comCabecalhos(rw.transform(template), n && !dados.ultimo ? 'public, max-age=86400' : dados.desatualizado ? 'no-store' : 'public, max-age=60');
 }
 
+// v1.1.0 — endereço para onde redirecionar, ou null se o pedido já está no domínio certo (ou é um endereço de teste,
+// como *.workers.dev e localhost, que continuam funcionando sem redirecionar).
+export function redirecionarPara(urlTexto, site = SITE) {
+  const url = new URL(urlTexto);
+  const principal = new URL(site.url).hostname;
+  const host = url.hostname.toLowerCase().replace(/\.$/, '');
+  const semWww = host.replace(/^www\./, '');
+  const nossos = [principal, ...(site.dominiosRedirecionados || [])];
+  if (host === principal || !nossos.includes(semWww)) return null;
+  return `https://${principal}${url.pathname}${url.search}`;
+}
+
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
-    if (url.hostname.startsWith('www.')) {
-      url.hostname = url.hostname.slice(4);
-      return Response.redirect(url.toString(), 301);
-    }
+    const destino = redirecionarPara(req.url);
+    if (destino) return Response.redirect(destino, 301);
     if (url.pathname.startsWith('/api/')) return api(url, env, ctx);
     if (url.pathname === '/') return home(req, env, ctx);
     if (url.pathname === '/resultado' || url.pathname.startsWith('/resultado/')) return paginaResultado(req, url, env, ctx);

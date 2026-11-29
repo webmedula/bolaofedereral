@@ -2,12 +2,17 @@
 
 export const SITE = {
   nome: 'Bolão Federal',
-  url: 'https://bolaofedereral.com.br',
-  versao: '1.0.0',
+  // v1.1.0: endereço principal é bolaofederal.com.br (grafia correta). Tudo que for gerado (links, sitemap, canonical)
+  // usa este endereço.
+  url: 'https://bolaofederal.com.br',
+  // Domínios que redirecionam (301) para o principal, com o mesmo caminho. O www de todos também redireciona.
+  // Cada um precisa estar ligado ao Worker em Settings > Domains & Routes > Custom domain.
+  dominiosRedirecionados: ['bolaofedereral.com.br'],
+  versao: '1.1.0',
   slogan: 'Resultado da Loteria Federal, conferidor de bilhete e tudo sobre bolões, em linguagem simples.',
   // E-mail de contato. Precisa receber mensagens de verdade: no Cloudflare, Email > Email Routing,
-  // encaminhe contato@bolaofedereral.com.br para a sua caixa pessoal.
-  email: 'contato@bolaofedereral.com.br',
+  // encaminhe contato@bolaofederal.com.br para a sua caixa pessoal.
+  email: 'contato@bolaofederal.com.br',
 
   // ---------- Anúncios (Adsterra, só banners) ----------
   // No painel da Adsterra: Websites > Add website > depois "Add ad unit" do tipo Banner, um para cada tamanho abaixo.
