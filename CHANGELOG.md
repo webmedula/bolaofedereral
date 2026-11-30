@@ -1,5 +1,13 @@
 # Changelog — Bolão Federal (bolaofederal.com.br)
 
+## v1.3.0 — 30/11/2026
+- **Nova página Federal de Natal** (`/federal-de-natal/`), endereço fixo que serve para todo ano:
+  - ficha da extração especial do ano (data, número, preço do bilhete e da fração, 1º prêmio, total). O que a CAIXA ainda não divulgou aparece como "a CAIXA ainda não divulgou", sem estimativa. Os dados ficam em `SITE.natal` (`src/config.js`); preenchendo `data`, aparece uma contagem regressiva e o conferidor da página passa a usar o número da extração;
+  - como foi a edição de 2025 (extração 6029, 27/12/2025, bilhete R$ 100, fração R$ 10, mais de R$ 6,9 milhões em prêmios, conforme divulgado pela CAIXA) e o resultado oficial dela carregado ao vivo da CAIXA;
+  - o que muda numa extração especial (preço e prêmio, não a chance), bolão de Natal em família e no trabalho com tabela de divisão, fração de presente, calendário de fim de ano, golpes de dezembro e perguntas frequentes (com dados estruturados FAQ e Article).
+- Link para a página na home (destaque logo abaixo das próximas extrações), no rodapé, no calendário e no artigo de extrações especiais. Entra no sitemap com prioridade 0.9.
+- Banner 300×250 no meio da página, como nos outros conteúdos.
+
 ## v1.2.0 — 29/11/2026
 - **Banners da Adsterra ligados** (código "IFRAME SYNC" da conta): 728×90 no topo no computador, 320×50 no topo no celular e 300×250 no meio do conteúdo (resultado, artigos do guia e bolões).
 - O endereço do script da Adsterra agora é configurável como modelo (`adsterra.script`, hoje `https://bicea.org/22/{key}`), no lugar do antigo `invoke.js`. O script leva `data-cfasync="false"`, como no código da Adsterra.

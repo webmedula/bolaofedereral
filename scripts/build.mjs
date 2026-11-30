@@ -12,6 +12,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
 const V = SITE.versao;
 const ANO = new Date().getFullYear();
+const hojeISO = new Date().toISOString().slice(0, 10);
 
 rmSync(DIST, { recursive: true, force: true });
 mkdirSync(DIST, { recursive: true });
@@ -93,6 +94,7 @@ ${corpo}
         <li><a href="/conferir/">Conferir bilhete</a></li>
         <li><a href="/calendario/">Calendário de extrações</a></li>
         <li><a href="/boloes/">Bolões</a></li>
+        <li><a href="/federal-de-natal/">Federal de Natal ${SITE.natal.ano}</a></li>
       </ul>
     </div>
     <div>
@@ -165,6 +167,9 @@ salvar('/', layout({
   <h2>Próximas extrações</h2>
   <ul class="proximas" id="proximas"></ul>
   <p class="muted small">Horário de Brasília. Feriados e extrações especiais podem mudar a data. <a href="/calendario/">Ver calendário completo</a>.</p>
+</section>
+<section class="wrap secao">
+  <a class="destaque-natal" href="/federal-de-natal/"><span class="card-cat">Extração especial</span><strong>Federal de Natal ${SITE.natal.ano}</strong><span>Data, preço do bilhete, prêmios, bolão em família e como foi a edição de ${SITE.natal.anterior.ano}.</span><span class="destaque-seta" aria-hidden="true">→</span></a>
 </section>
 <section class="wrap secao">
   <h2>Comece por aqui</h2>
@@ -262,7 +267,7 @@ salvar('/calendario/', layout({
   <p class="muted small">Datas calculadas pela regra regular. Feriados e extrações especiais podem mudar o calendário; a data oficial da próxima extração vem impressa no bilhete.</p>
   <section class="texto">
     <h2>Extrações especiais</h2>
-    <p>Algumas extrações do ano pagam prêmios maiores e custam mais, como a Federal de Natal, em dezembro. Elas têm data própria, divulgada pela CAIXA com antecedência. Saiba mais em <a href="/guia/extracoes-especiais-da-federal/">extrações especiais da Federal</a>.</p>
+    <p>Algumas extrações do ano pagam prêmios maiores e custam mais, como a Federal de Natal, em dezembro. Elas têm data própria, divulgada pela CAIXA com antecedência. Saiba mais em <a href="/guia/extracoes-especiais-da-federal/">extrações especiais da Federal</a> e na página da <a href="/federal-de-natal/">Federal de Natal ${SITE.natal.ano}</a>.</p>
     <h2>Até quando comprar</h2>
     <p>Os bilhetes ficam à venda nas lotéricas até pouco antes do sorteio, enquanto houver estoque. Em extrações procuradas, os números podem esgotar antes. O resultado aparece na nossa página de <a href="/resultado/">resultado</a> minutos depois da divulgação oficial.</p>
     <h2>Perguntas frequentes</h2>
@@ -312,6 +317,136 @@ salvar('/boloes/', layout({
   </section>
 </div>`,
 }), { prioridade: '0.8' });
+
+// ---------- FEDERAL DE NATAL (v1.3.0) ----------
+// Página fixa (/federal-de-natal/) que vale para todo ano: os dados do ano vêm de SITE.natal. O que a CAIXA ainda
+// não divulgou aparece como "a confirmar", nunca como estimativa.
+const NT = SITE.natal;
+const NA = NT.anterior;
+const reais = (v) => (typeof v === 'number' ? v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: v % 1 ? 2 : 0 }) : null);
+const dataLonga = (iso) => {
+  if (!iso) return null;
+  const [a, m, d] = iso.split('-').map(Number);
+  const dt = new Date(Date.UTC(a, m - 1, d));
+  const dias = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+  const meses = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  return `${dias[dt.getUTCDay()]}, ${d} de ${meses[m - 1]} de ${a}`;
+};
+const aConfirmar = '<span class="a-confirmar">a CAIXA ainda não divulgou</span>';
+const natalDivulgada = Boolean(NT.data);
+const fichaNatal = [
+  ['Data do sorteio', dataLonga(NT.data) ? `${dataLonga(NT.data)}${NT.hora ? `, às ${esc(NT.hora)} (Brasília)` : ''}` : null],
+  ['Número da extração', NT.concurso ? String(NT.concurso) : null],
+  ['Bilhete inteiro', reais(NT.precoInteiro)],
+  ['Fração', reais(NT.precoFracao)],
+  ['1º prêmio (bilhete inteiro)', reais(NT.premio1)],
+  ['Total em prêmios', reais(NT.premioTotal)],
+];
+const faqNatal = [
+  [`Quando é a Federal de Natal ${NT.ano}?`, natalDivulgada ? `A extração especial de Natal ${NT.ano} está marcada para ${dataLonga(NT.data)}${NT.hora ? `, às ${NT.hora} (horário de Brasília)` : ''}.` : `A CAIXA ainda não divulgou a data da extração especial de Natal ${NT.ano}. Em ${NA.ano}, ela foi sorteada em ${dataLonga(NA.data)}, e a divulgação oficial saiu cerca de duas semanas antes. Esta página é atualizada assim que a data sair.`],
+  ['Quanto custa o bilhete da Federal de Natal?', NT.precoInteiro ? `Em ${NT.ano}, o bilhete inteiro custa ${reais(NT.precoInteiro)}${NT.precoFracao ? ` e a fração, ${reais(NT.precoFracao)}` : ''}.` : `O preço de ${NT.ano} ainda não foi divulgado. Em ${NA.ano}, o bilhete inteiro custou ${reais(NA.precoInteiro)} e a fração, ${reais(NA.precoFracao)}, contra R$ 40 e R$ 4 numa extração comum.`],
+  ['A chance de ganhar é maior na extração de Natal?', 'Não. O prêmio é maior porque o bilhete custa mais, mas cada série continua tendo 100 mil números possíveis. A chance de um bilhete acertar o 1º prêmio é a mesma de uma extração comum.'],
+  ['Posso comprar o bilhete de Natal pela internet?', 'A Federal é vendida nas casas lotéricas, em bilhete impresso. Desconfie de quem oferece "bilhete de Natal" por mensagem, com pagamento por Pix para pessoa física.'],
+  ['Dá para dar uma fração de presente de Natal?', 'Dá, e é um presente comum. O bilhete é ao portador: quem está com ele recebe o prêmio. Entregue a fração inteira, sem recortar, e avise a data do sorteio para a pessoa conferir.'],
+  ['Até quando posso receber um prêmio da Federal de Natal?', 'O prazo é de 90 dias corridos a partir da data do sorteio, como em qualquer extração. Depois disso, o valor vai para o Fundo de Financiamento Estudantil (Fies).'],
+];
+salvar('/federal-de-natal/', layout({
+  titulo: `Federal de Natal ${NT.ano}: data, prêmio, preço do bilhete e resultado`,
+  descricao: `Tudo sobre a extração especial de Natal da Loteria Federal ${NT.ano}: data do sorteio, preço do bilhete e da fração, prêmios, como fazer bolão em família e como conferir o bilhete.`,
+  rota: '/federal-de-natal/',
+  scripts: ['natal.js'],
+  ogTipo: 'article',
+  extraHead: ld({ '@context': 'https://schema.org', '@type': 'Article', headline: `Federal de Natal ${NT.ano}`, inLanguage: 'pt-BR', dateModified: hojeISO, author: { '@type': 'Organization', name: SITE.nome, url: SITE.url }, publisher: { '@type': 'Organization', name: SITE.nome }, mainEntityOfPage: `${SITE.url}/federal-de-natal/` }) + faqLd(faqNatal),
+  corpo: `
+<div class="wrap estreito">
+  ${migalhas([['Início', '/'], ['Federal de Natal', '/federal-de-natal/']])}
+  <h1>Federal de Natal ${NT.ano}</h1>
+  <p class="lead">A extração especial de dezembro é a mais procurada do ano na Loteria Federal: o bilhete custa mais, o prêmio é bem maior e muita gente aproveita para jogar com a família ou com os colegas de trabalho. Aqui você encontra o que já foi divulgado, como foi a edição de ${NA.ano} e como se organizar.</p>
+
+  <section class="ficha-natal" aria-labelledby="ficha-t">
+    <h2 id="ficha-t">Extração de Natal ${NT.ano}: o que já se sabe</h2>
+    ${natalDivulgada ? `<p class="contagem" id="contagem" data-quando="${esc(NT.data)}T${String(parseInt(NT.hora, 10) || 20).padStart(2, '0')}:00:00-03:00"></p>` : ''}
+    <dl>${fichaNatal.map(([k, v]) => `<div><dt>${k}</dt><dd>${v ?? aConfirmar}</dd></div>`).join('')}</dl>
+    <p class="muted small">${NT.fonte ? `Fonte: ${esc(NT.fonte)}.` : `Os campos em branco ainda não foram anunciados oficialmente. Não publicamos estimativas: atualizamos esta página quando a CAIXA divulgar.`} A data e os prêmios também vêm impressos no bilhete.</p>
+  </section>
+
+  <section class="texto">
+    <h2>O que muda na extração de Natal</h2>
+    <p>Na mecânica, quase nada. Continuam sendo cinco números sorteados, cada bilhete continua dividido em 10 frações e os mesmos finais que premiam numa extração comum premiam aqui: milhar, centena e dezena dos cinco prêmios, a aproximação do 1º prêmio e a unidade. O que muda é a escala:</p>
+    <ul>
+      <li><strong>Preço:</strong> em ${NA.ano}, a fração custou ${reais(NA.precoFracao)} e o bilhete inteiro, ${reais(NA.precoInteiro)}. Numa extração comum de 2026, são R$ 4 e R$ 40.</li>
+      <li><strong>Prêmios:</strong> a edição de ${NA.ano} distribuiu mais de R$ ${NA.premioTotal} somando todos os prêmios, segundo a CAIXA.</li>
+      <li><strong>Procura:</strong> os bilhetes costumam acabar antes nas lotéricas, principalmente na última semana. Quem quer um número com um final específico deve comprar cedo.</li>
+      <li><strong>Data:</strong> a especial ocupa o lugar de uma extração regular de fim de ano e tem data própria, anunciada pela CAIXA em dezembro.</li>
+    </ul>
+    <p>A chance não muda: a fração de R$ ${NA.precoFracao} tem exatamente a mesma probabilidade de acertar o 1º prêmio que a de R$ 4. O que você compra a mais é o tamanho do prêmio, não a chance. As contas de cada prêmio estão em <a href="/guia/chances-de-ganhar-na-federal/">chances de ganhar na Federal</a>.</p>
+  </section>
+
+  <section class="texto">
+    <h2>Como foi a Federal de Natal ${NA.ano}</h2>
+    <p>A extração especial de Natal de ${NA.ano} foi a de número ${NA.concurso}, sorteada em ${dataLonga(NA.data)}, no ${esc(NA.local)}. O bilhete inteiro custava ${reais(NA.precoInteiro)}, e a premiação total passou de R$ ${NA.premioTotal}. Abaixo, o resultado oficial, carregado direto da CAIXA:</p>
+    <div id="natal-anterior" class="resultado" data-concurso="${NA.concurso}" aria-live="polite"><p class="carregando">Carregando o resultado da extração ${NA.concurso}…</p></div>
+    <p class="muted small">Ainda tem um bilhete de ${NA.ano} guardado? O prazo para receber é de 90 dias a partir do sorteio, então os prêmios dessa extração já não podem ser resgatados.</p>
+  </section>
+
+  ${anuncio('meio')}
+
+  <section class="texto">
+    <h2>Bolão de Natal: família, amigos e trabalho</h2>
+    <p>A extração de Natal é a que mais vira bolão, e a Federal facilita: o bilhete já vem dividido em 10 frações iguais, então ninguém precisa fazer conta de cota. Com os preços de ${NA.ano} como referência:</p>
+    <div class="tabela-rolagem"><table class="tabela"><thead><tr><th>Grupo</th><th>Compra</th><th>Cada um paga</th><th>Cada um fica com</th></tr></thead><tbody>
+      <tr><td>10 pessoas</td><td>1 bilhete inteiro</td><td>${reais(NA.precoInteiro / 10)}</td><td>1 fração (10% do prêmio)</td></tr>
+      <tr><td>5 pessoas</td><td>1 bilhete inteiro</td><td>${reais(NA.precoInteiro / 5)}</td><td>2 frações (20% do prêmio)</td></tr>
+      <tr><td>20 pessoas</td><td>2 bilhetes de números diferentes</td><td>${reais(NA.precoInteiro / 10)}</td><td>1/20 de cada prêmio dos dois bilhetes</td></tr>
+    </tbody></table></div>
+    <p>Para não ter briga em janeiro:</p>
+    <ol>
+      <li><strong>Uma pessoa guarda os bilhetes</strong> e manda foto de frente e verso para o grupo no dia da compra, com o número e a extração bem visíveis.</li>
+      <li><strong>Anote quem pagou o quê</strong> numa lista que todos possam ver. Se um bilhete é dividido entre muitas pessoas, a lista é a única prova de quem tem direito a quanto.</li>
+      <li><strong>Combine antes</strong> o que acontece com prêmios pequenos, como a unidade: em vez de dividir R$ 10 por dez, muitos grupos usam o valor para comprar o bilhete do ano seguinte.</li>
+      <li><strong>Prêmio grande vai para o banco:</strong> acima do limite pago na lotérica, o resgate é numa agência da CAIXA. Leia <a href="/guia/como-receber-premio-da-federal/">como receber o prêmio</a>.</li>
+    </ol>
+    <p>Prefere não organizar nada? As lotéricas também montam bolões oficiais, com recibo de cota emitido pelo sistema da CAIXA. Veja <a href="/boloes/">como reconhecer um bolão oficial</a> e o passo a passo completo de <a href="/guia/como-fazer-bolao-da-federal/">como fazer um bolão da Federal</a>.</p>
+  </section>
+
+  <section class="texto">
+    <h2>Fração de presente</h2>
+    <p>Dar uma fração da Federal de Natal no amigo secreto ou junto do cartão de fim de ano é uma tradição antiga. Três cuidados:</p>
+    <ul>
+      <li>O bilhete é <strong>ao portador</strong>. Quem estiver com ele recebe, então entregue em mãos e peça para a pessoa guardar como se fosse dinheiro. Veja <a href="/guia/como-guardar-o-bilhete/">como guardar o bilhete</a>.</li>
+      <li>Entregue a fração <strong>inteira e sem rasuras</strong>. Bilhete rasgado, recortado ou ilegível pode ter o pagamento recusado.</li>
+      <li>Anote para a pessoa <strong>a data do sorteio</strong> e este endereço para conferir. Bilhete de presente é o que mais fica esquecido na gaveta.</li>
+    </ul>
+  </section>
+
+  <div class="cta-conferir" id="conferir-natal">
+    <p><strong>Já tem o seu bilhete de Natal?</strong> Depois do sorteio, confira todos os prêmios de uma vez.</p>
+    <form class="form-conferir" action="/conferir/" method="get"><label for="natal-n">Número do bilhete</label><div class="linha"><input id="natal-n" name="bilhete" inputmode="numeric" pattern="[0-9]{1,6}" maxlength="6" placeholder="Ex.: 04512" autocomplete="off" required>${NT.concurso ? `<input type="hidden" name="concurso" value="${NT.concurso}">` : ''}<button class="btn" type="submit">Conferir</button></div></form>
+    ${NT.concurso ? '' : '<p class="muted small">Enquanto a extração de Natal não acontece, o conferidor usa a extração mais recente. No dia, informe o número da extração impresso no bilhete.</p>'}
+  </div>
+
+  <section class="texto">
+    <h2>Calendário de fim de ano</h2>
+    <p>Em ${NT.ano}, o dia 24 de dezembro cai numa quinta-feira e o Natal, numa sexta. A CAIXA não faz sorteios no dia 25 e costuma antecipar os horários na véspera. As extrações regulares da Federal seguem às quartas, 20h, e aos domingos, 11h, salvo aviso da CAIXA. As próximas datas estão no <a href="/calendario/">calendário da Federal</a>.</p>
+    <p>A Mega da Virada não tem relação com a Federal: é um sorteio da Mega-Sena, no dia 1º de janeiro. Para os resultados das outras loterias da CAIXA, use o <a href="${esc(SITE.irmao.url)}" rel="noopener">${esc(SITE.irmao.nome)}</a>.</p>
+  </section>
+
+  <section class="texto">
+    <h2>Golpes comuns em dezembro</h2>
+    <ul>
+      <li><strong>"Bilhete premiado da Federal de Natal" à venda com desconto:</strong> é o golpe mais antigo da loteria. Ninguém vende bilhete premiado. Leia sobre o <a href="/guia/golpe-do-bilhete-premiado/">golpe do bilhete premiado</a>.</li>
+      <li><strong>Cota de bolão de Natal por Pix para pessoa física,</strong> sem recibo da lotérica: não é bolão oficial.</li>
+      <li><strong>Sites que "vendem" a Federal:</strong> a Federal é vendida em bilhete impresso, nas lotéricas.</li>
+    </ul>
+  </section>
+
+  <section class="texto">
+    <h2>Perguntas frequentes</h2>
+    ${faqHtml(faqNatal)}
+    <p class="muted small">Este site não tem vínculo com a CAIXA. Datas, preços e prêmios oficiais são os divulgados pela CAIXA e impressos no bilhete. Jogos de loteria são proibidos para menores de 18 anos.</p>
+  </section>
+</div>`,
+}), { prioridade: '0.9' });
 
 // ---------- GUIA ----------
 salvar('/guia/', layout({

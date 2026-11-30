@@ -173,3 +173,19 @@ input:focus { outline: none; border-color: var(--azul-2); }
 .aviso-18 strong { background: var(--ouro); color: var(--azul); border-radius: 6px; padding: 1px 6px; margin-right: 4px; }
 .rodape-legal { border-top: 1px solid rgba(255, 255, 255, .15); margin-top: 24px; padding-top: 14px; font-size: .84rem; }
 .hero-res .muted { color: var(--muted); }
+
+/* v1.3.0 — Federal de Natal */
+.destaque-natal { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; align-items: center; background: linear-gradient(135deg, var(--azul) 0%, #7A1020 100%); color: #fff; border-radius: var(--raio); padding: 18px 22px; text-decoration: none; box-shadow: var(--sombra); }
+.destaque-natal:hover { color: #fff; filter: brightness(1.05); }
+.destaque-natal .card-cat { color: var(--ouro); grid-column: 1; }
+.destaque-natal strong { font-size: 1.3rem; grid-column: 1; }
+.destaque-natal span:not(.card-cat):not(.destaque-seta) { color: #E6EAF5; grid-column: 1; }
+.destaque-seta { grid-column: 2; grid-row: 1 / span 3; font-size: 1.8rem; color: var(--ouro); }
+.ficha-natal { background: #fff; border-radius: var(--raio); box-shadow: var(--sombra); border-top: 4px solid var(--ouro); padding: 4px 20px 12px; margin: 20px 0; }
+.ficha-natal dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; margin: 12px 0; }
+.ficha-natal dt { font-size: .85rem; color: var(--muted); }
+.ficha-natal dd { margin: 2px 0 0; font-weight: 800; color: var(--azul); }
+.a-confirmar { font-weight: 600; color: var(--muted); font-style: italic; }
+.contagem { font-weight: 800; font-size: 1.1rem; color: var(--azul); background: var(--ouro-claro); border-radius: 8px; padding: 8px 12px; display: inline-block; }
+.contagem:empty { display: none; }
+@media (max-width: 560px) { .ficha-natal dl { grid-template-columns: minmax(0, 1fr); } }
