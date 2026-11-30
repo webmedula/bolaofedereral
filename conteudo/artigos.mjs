@@ -272,7 +272,7 @@ export const ARTIGOS = [
     categoria: 'Básico',
     leitura: 3,
     html: `
-<p>Além das extrações das quartas e dos domingos, a CAIXA faz ao longo do ano extrações com prêmios maiores. A mais famosa é a <strong>Federal de Natal</strong>, realizada em dezembro.</p>
+<p>Além das extrações das quartas e dos domingos, a CAIXA faz ao longo do ano extrações com prêmios maiores. A mais famosa é a <strong>Federal de Natal</strong>, realizada em dezembro. Data, preço e como foi a última edição estão na página da <a href="/federal-de-natal/">Federal de Natal</a>.</p>
 <h2>O que muda numa extração especial</h2>
 <ul>
 <li><strong>Preço:</strong> o bilhete e a fração custam mais que numa extração comum.</li>
